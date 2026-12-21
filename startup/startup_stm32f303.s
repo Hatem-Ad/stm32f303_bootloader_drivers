@@ -68,7 +68,6 @@ SysTick_Handler:       b Default_Handler
 .extern _sbss
 .extern _ebss
 
-.extern dbg_reset
 
 .extern SystemInit
 .extern main
@@ -111,13 +110,8 @@ ZeroNext:
     b   ZeroLoop
 
 AfterBSS:
-    /* DEBUG SAFE (after BSS) */ 
-    ldr r4, =dbg_reset
-    ldr r5, =0x44444444
-    str r5, [r4]
-
     /* Call SystemInit */
-    //bl  SystemInit
+    bl  SystemInit
 
     /* Call main */
     bl  main
