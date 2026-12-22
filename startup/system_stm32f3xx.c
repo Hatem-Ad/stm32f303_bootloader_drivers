@@ -3,12 +3,10 @@
 
 uint32_t SystemCoreClock = 8000000U;        //default HSI frequency before PLL setup
 
-extern volatile uint32_t sysdbg;
 
 void SystemInit(void)
 {
 
-sysdbg = 0xAAAA5555;  // DEBUG FLAG
 
 /* 1. Enable HSI (always present) */
 RCC->CR |= C_RCC_CR_HSION;

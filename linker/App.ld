@@ -10,7 +10,7 @@ ENTRY(Reset_Handler)
 MEMORY
 {
     FLASH (rx)  : ORIGIN = 0x08004000, LENGTH = 240K    /* App region */
-    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 64K     /* Shared SRAM */
+    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 40K     /* Shared SRAM */
 }
 
 /* ------------ Stack Pointer ------------ */
