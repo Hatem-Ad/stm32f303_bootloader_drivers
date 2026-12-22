@@ -31,33 +31,50 @@ g_pfnVectors:
     .word   PendSV_Handler
     .word   SysTick_Handler
 
+.size g_pfnVectors, .-g_pfnVectors
+
 /*-----------------------------------------------------------
- *  Default Handlers (weak definitions)
+ *  Default Handler: infinite loop for unexpected exceptions
  *----------------------------------------------------------*/
 .section .text.Default_Handler,"ax",%progbits
+.type Default_Handler, %function
+.thumb_func
 Default_Handler:
 Infinite_Loop:
     b Infinite_Loop
 
-.weak NMI_Handler
-.weak HardFault_Handler
-.weak MemManage_Handler
-.weak BusFault_Handler
-.weak UsageFault_Handler
-.weak SVC_Handler
-.weak DebugMon_Handler
-.weak PendSV_Handler
-.weak SysTick_Handler
+.size Default_Handler, .-Default_Handler
 
-NMI_Handler:           b Default_Handler
-HardFault_Handler:     b Default_Handler
-MemManage_Handler:     b Default_Handler
-BusFault_Handler:      b Default_Handler
-UsageFault_Handler:    b Default_Handler
-SVC_Handler:           b Default_Handler
-DebugMon_Handler:      b Default_Handler
-PendSV_Handler:        b Default_Handler
-SysTick_Handler:       b Default_Handler
+/*-----------------------------------------------------------
+ *  Weak aliases: each handler points to Default_Handler
+ *  (Thumb bit set) unless a strong definition exists in C
+ *----------------------------------------------------------*/
+.weak      NMI_Handler
+.thumb_set NMI_Handler, Default_Handler
+
+.weak      HardFault_Handler
+.thumb_set HardFault_Handler, Default_Handler
+
+.weak      MemManage_Handler
+.thumb_set MemManage_Handler, Default_Handler
+
+.weak      BusFault_Handler
+.thumb_set BusFault_Handler, Default_Handler
+
+.weak      UsageFault_Handler
+.thumb_set UsageFault_Handler, Default_Handler
+
+.weak      SVC_Handler
+.thumb_set SVC_Handler, Default_Handler
+
+.weak      DebugMon_Handler
+.thumb_set DebugMon_Handler, Default_Handler
+
+.weak      PendSV_Handler
+.thumb_set PendSV_Handler, Default_Handler
+
+.weak      SysTick_Handler
+.thumb_set SysTick_Handler, Default_Handler
 
 /*-----------------------------------------------------------
  *  External symbols
@@ -68,7 +85,6 @@ SysTick_Handler:       b Default_Handler
 .extern _sbss
 .extern _ebss
 
-
 .extern SystemInit
 .extern main
 
@@ -78,12 +94,10 @@ SysTick_Handler:       b Default_Handler
 .section .text.Reset_Handler,"ax",%progbits
 .global Reset_Handler
 .type Reset_Handler, %function
-
 .thumb_func
-
 Reset_Handler:
 
-    /* Copy .data */
+    /* Copy .data from flash to RAM */
     ldr r0, =_sidata
     ldr r1, =_sdata
     ldr r2, =_edata
@@ -110,7 +124,7 @@ ZeroNext:
     b   ZeroLoop
 
 AfterBSS:
-    /* Call SystemInit */
+    /* Configure clocks */
     bl  SystemInit
 
     /* Call main */
