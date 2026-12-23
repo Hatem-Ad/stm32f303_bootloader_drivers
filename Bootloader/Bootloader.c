@@ -76,8 +76,7 @@ void Bootloader_Init(void) {
     
     GPIO_Init();
     UART_Init();
-    //SysTick_Init(1000);     // 1 ms tick for delays and timeouts
-    __disable_irq();
+    SysTick_Init(1000);     // 1 ms tick for delays and timeouts
     UART_SendString("UART OK @72MHz\r\n");
 }
 
