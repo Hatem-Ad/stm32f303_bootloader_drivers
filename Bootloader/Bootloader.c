@@ -217,7 +217,7 @@ void Bootloader_JumpToApp(void) {
     App_reset_handler(); // if it arrived here, never returns
 }
 
-/*void Bootloader_run() {
+void Bootloader_run() {
 
     //Init phase 
     Bootloader_Init();
@@ -264,29 +264,4 @@ void Bootloader_JumpToApp(void) {
         }
     }
 
-}*/
-
-void Bootloader_run(void)
-{
-    while (1)
-    {
-        __asm volatile (
-            "ldr r0, =0x48001018 \n"   /* GPIOE_BSRR */
-            "ldr r1, =0x00000200 \n"   /* PE9 ON */
-            "str r1, [r0]        \n"
-        );
-
-        for (volatile uint32_t i = 0; i < 1000000; i++);
-
-        __asm volatile (
-            "ldr r0, =0x48001018 \n"
-            "ldr r1, =0x02000000 \n"   /* PE9 OFF */
-            "str r1, [r0]        \n"
-        );
-
-        for (volatile uint32_t i = 0; i < 1000000; i++);
-    }
 }
-
-
-
