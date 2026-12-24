@@ -1,162 +1,100 @@
-# 🚀 STM32F303 Bootloader & Drivers – Baseline v1.0
+# STM32F303 Bootloader
 
-## 📘 Overview
+Bare-metal bootloader and register-level drivers for the STM32F303VC (Cortex-M4, STM32F3DISCOVERY board). Written in C and assembly, without the ST HAL.
 
-This project implements a custom UART bootloader and a full set of low-level drivers for the STM32F303VCT6 microcontroller (Cortex-M4 core).
-It is developed as part of a professional embedded software framework for aeronautical-grade MCU bring-up, focusing on modularity, reliability, and transparency.
+At reset, the bootloader sets up the clock, checks that an application is present, and jumps to it. If the check fails, it stays in control, blinks an LED and reports the reason over UART.
 
-The bootloader allows:
+## Status
 
-Firmware updates via UART
+Work in progress. Both images build with no warnings, but **the current code has not been re-tested on hardware since the December 2026 fixes**.
 
-Application jump to a user firmware located at 0x08004000
+| Feature | State |
+|---|---|
+| Clock setup: 64 MHz from the internal oscillator | Implemented |
+| Application check: stack pointer, reset address, Thumb bit | Implemented |
+| Jump to the application: interrupts off, NVIC cleared, VTOR and MSP set | Implemented |
+| Boot messages over UART | Implemented |
+| Firmware update over UART | Code present, not usable yet |
+| Image integrity check (CRC) | Not implemented |
+| Watchdog | Driver written, not used |
+| Unit tests and CI | Not implemented |
 
-Watchdog protection and system safety checks
+Use `main`, not the tags. `v1.0` and `v1.1` were made before these fixes: their GPIO base addresses are wrong, and their linker scripts declare 64 KB of SRAM instead of 40 KB.
 
-GPIO-based trigger for bootloader mode
+This is a personal project. It is not certified and claims no DO-178C compliance.
 
-SysTick timer for timing and delays
+## Memory map
 
-Structured driver architecture following layered embedded design
+| Region | Address range | Size |
+|---|---|---|
+| Bootloader | `0x08000000` to `0x08003FFF` | 16 KB (about 4 KB used) |
+| Application | `0x08004000` to `0x0803FFFF` | 240 KB |
+| SRAM | `0x20000000` to `0x20009FFF` | 40 KB |
 
-This version (v1.0) serves as the baseline reference implementation — clean, readable, and extendable for future versions (CRC, CAN, Ethernet, or secure boot).
+## Boot sequence
 
----
+1. `Reset_Handler` copies `.data` to RAM, clears `.bss`, then calls `SystemInit()` and `main()`.
+2. `SystemInit()` sets the system clock to 64 MHz (HSI / 2 x 16).
+3. `Bootloader_Init()` sets up the GPIOs, USART1 and a 1 ms SysTick.
+4. After a fixed 5-second delay, the bootloader reads PA0. High means normal boot, low means update mode.
+5. Normal boot: the bootloader checks the first two vectors of the application. The stack pointer must be in SRAM, and the reset address must be in the application area with the Thumb bit set.
+6. If the check passes, `Bootloader_JumpToApp()` disables interrupts, stops SysTick and USART1, clears the NVIC, sets VTOR and MSP, and branches to the application.
+7. If the check fails, the bootloader sends `BL: no valid app` and blinks the LED on PE9.
 
-## ✨ Highlights
+The application starts with interrupts disabled, so its `main()` must call `__enable_irq()` first.
 
-- 🚀 **Custom Bootloader** — Handles firmware updates via UART, validates vectors, and safely jumps to the user application.
-- 📡 **UART Communication** — Lightweight, register-level TX/RX driver used for firmware transfer and debug logs.
-- ⚡ **GPIO Control** — Fast, direct register access for LED indicators and boot-trigger button management.
-- 🔥 **FLASH Programming** — Reliable erase / write driver supporting application-area updates while preserving bootloader integrity.
-- 🧩 **Structured Memory Map** — Clear separation between Bootloader (0x08000000 – 0x08003FFF) and Application (from 0x08004000).
-- ⏱️ **SysTick Timing** — 1 ms system tick providing delays and timeouts across all modules.
-- 🛡️ **Independent Watchdog (IWDG)** — Optional safety mechanism using the internal 40 kHz LSI clock.
-- 🛠️ **Makefile-Based Build System** — Simple, IDE-independent compilation with arm-none-eabi-gcc and easy CI/CD integration.
-- 🔬 **ST-Link / OpenOCD Support** — Full command-line debug and flashing capability under Linux or Windows environments.
+## Build
 
----
+Requires `arm-none-eabi-gcc` and `make`.
 
-## 🧩 System Architecture
+```bash
+make            # build/Bootloader.elf and build/Bootloader.bin
+make -C App     # App/App.elf and App/App.bin
+```
 
-| Step  | Description                                                      |
-| ----- | ---------------------------------------------------------------- |
-| **1** | Initializes system peripherals (**GPIO**, **UART**, **SysTick**) |
-| **2** | Checks trigger pin → enter update mode or jump to application    |
-| **3** | Receives new firmware via **UART**                               |
-| **4** | Erases & programs **FLASH** in chunks                            |
-| **5** | Verifies & jumps to user application at **0x08004000**           |
+## Flash and run
 
-               │
-               ▼
-| Phase                      | Description                                                   |
-| -------------------------- | ------------------------------------------------------------- |
-| **User Application (APP)** | Located at **0x08004000**. Runs independently after jump.     |
-| **Drivers**                | Uses shared drivers for **UART**, **GPIO**, **SysTick**, etc. |
+Requires `st-flash` (stlink tools) and the on-board ST-LINK.
 
+```bash
+make flash                               # bootloader at 0x08000000
+st-flash write App/App.bin 0x08004000    # demo application
+```
 
+Boot messages are sent on USART1, PA9 (TX) and PA10 (RX), at 115200 baud, 8N1. Reading them requires a 3.3 V USB-UART adapter.
 
-## ⚙️ Project Directory Structure
+The demo application blinks the LEDs on PE8 and PE9 and sends `App running OK`.
 
-- **stm32f303_bootloader_drivers/**
+## Repository layout
 
-    *bootloader/* — Bootloader source
+```
+App/             Demo application (LED and UART), linked at 0x08004000
+Bootloader/      Boot logic and entry point
+Drivers/         GPIO, UART, FLASH, SysTick, RCC and watchdog drivers
+startup/         Vector table, reset handler and clock setup
+linker/          Linker scripts for the bootloader and the application
+lib/CMSIS/       Register and core definitions
+docs/            Reference documents
+Documentation/   Early PDS and SRD drafts
+```
 
-       Bootloader.c/h        # Bootloader core logic
+## Known limitations
 
-       main.c                # Bootloader entry point
+- **UART update does not work yet, and entering update mode erases the current application.** The receive timeout is a loop count (well under 1 ms), so the transfer stops before the host can send data. There is also no framing, image size or acknowledgement.
+- **There is no integrity check.** Only two vectors are checked, so a corrupted application with valid-looking vectors would still be started.
+- The stack pointer check is a loose bit mask. It accepts addresses outside the real 40 KB of SRAM.
+- The update trigger (PA0 low) has not been confirmed against the USER button of the board.
+- APB1 runs at 64 MHz, above its 36 MHz maximum, because its prescaler is not set.
+- A fixed 5-second delay runs at every boot.
 
-    *drivers/* — Bare-metal drivers (no HAL)
+## Roadmap
 
-       GPIO/                 # GPIO driver (init, read, toggle) 
+The project is being reworked in this order: product definition (PDS), architecture, high-level requirements, low-level requirements, code, tests.
 
-       UART/                 # UART driver (init, send, receive)
+- **v1, boot manager:** CRC32 image check, watchdog, safe state, and a portable core separated from the hardware layer.
+- **v2, field update:** framed protocol with acknowledgements, and an update that survives a power loss.
 
-       FLASH/                # Flash erase/write operations
+## References
 
-       RCC/                  # Reset & Clock Control helper (HSI, LSI)
-
-       WDG/                  # Independent Watchdog driver (IWDG)
-
-       SysTick/              # SysTick timer driver (1ms tick)
-
-    *linker/* 
-
-       Bootloader.ld/        # Bootloader memory mapping (16 KB)
-
-       App.ld /              # Application memory mapping (rest of flash) 
-
-    *startup/*
-
-       startup_stm32f303.s   # Startup vector table and Reset_Handler
-
-       system_stm32f3xx.c    # SystemInit() and clock setup
-
-    *lib/*
-
-       CMSIS/
-
-           Device/ST/STM32F3xx/Include/
-
-               STM32F3xx.h   # MCU register and bitfield definitions
-
-    *build/* — Compiled outputs (.elf, .bin)
-
-    *Makefile/* — Build system configuration
-
-    *README.md/* — Project documentation (this file)
-
-## 🧱 Memory Map
-
-| Region          | Start Address | Size   | Description              |
-| --------------- | ------------- | ------ | ------------------------ |
-| **Bootloader**  | `0x08000000`  | 16 KB  | Bootloader firmware      |
-| **Application** | `0x08004000`  | 240 KB | User firmware            |
-| **RAM**         | `0x20000000`  | 40 KB  | SRAM                     |
-| **Stack Top**   | `_estack`     | —      | Defined in linker script |
-
-## 🧩 Bootloader Operation Sequence
-
-1️⃣ System Reset / Power-On
-
-    Stack pointer set
-
-    Reset_Handler runs
-
-.   data copied to RAM, .bss zeroed
-
-2️⃣ SystemInit()
-
-    Configures clock source (HSI 8 MHz baseline)
-
-3️⃣ Bootloader_Init()
-
-    Initializes GPIO, UART, SysTick
-
-4️⃣ Bootloader_CheckForUpdate()
-
-    Reads PA0 pin:
-
-    LOW → stay in bootloader
-
-    HIGH → jump to application
-
-5️⃣ Bootloader_ReceiveFirmware()
-
-    Erases app flash area
-
-    Receives UART data in chunks (128 B)
-
-    Writes to flash
-
-    Confirms success
-
-6️⃣ Bootloader_JumpToApp()
-
-    Validates app vector table
-
-    Sets MSP
-
-    Relocates VTOR
-
-    Jumps to user app Reset_Handler
+- ST documents and revisions: [docs/references.md](docs/references.md)
+- Early PDS and SRD drafts: [Documentation/](Documentation/)

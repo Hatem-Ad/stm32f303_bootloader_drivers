@@ -171,51 +171,31 @@ BootStatus_t Bootloader_ReceiveFirmware(void)
     return E_BL_OK;
 }
 
-void Bootloader_JumpToApp(void) {
+void Bootloader_JumpToApp(void)
+{
+    uint32_t appMsp   = *(volatile uint32_t *)C_APP_START_ADDRESS;
+    uint32_t appReset = *(volatile uint32_t *)(C_APP_START_ADDRESS + 4U);
+    uint32_t i;
 
-    // Validate once, early
-    /*if(Bootloader_IsValidApp() == FALSE)
-    {
-        UART_SendString("BL: invalid app \r\n");
-        while(1);
-    }*/
-
-    uint32_t msp0  = *(volatile uint32_t*)C_FLASH_APP_BASE;        // initial MSP
-    uint32_t reset = *(volatile uint32_t*)(C_FLASH_APP_BASE + 4U); // Reset_Handler
-    void (*App_reset_handler)(void) = (void(*)(void))reset;
-
-    //UART_SendString("BL: jumping to app\r\n");
-    //SysTick_DelayMs(10);   // small delay to flush UART
-    // Disable interrupts
     __disable_irq();
-
-    //SysTick->CTRL = 0U; // Disable SysTick before jumping
-    //SysTick->LOAD = 0U;
-    //SysTick->VAL  = 0U;
-
     SysTick_Disable();
+    SCB->ICSR = SCB_ICSR_PENDSTCLR_Msk;          /* clear pending SysTick */
+    USART1->CR1 = 0U;                            /* stop the bootloader UART */
 
-        
-    // Set MSP from app's vector table to load new stack pointer
-    __set_MSP(msp0);
+    for (i = 0U; i < 8U; i++)                    /* disable + clear all IRQs */
+    {
+        NVIC->ICER[i] = 0xFFFFFFFFU;
+        NVIC->ICPR[i] = 0xFFFFFFFFU;
+    }
 
-    // Relocate vector table - give the offset
-    //SCB->VTOR = (C_FLASH_APP_BASE & 0xFFFFFF00U);  // 0x08004000 for your map
-    //SCB->VTOR = 0x08004000;
-    SCB->VTOR = C_APP_START_ADDRESS;
-
-
-
-    //__set_CONTROL(0);  /* Ensure previleged mode + MSP usage*/
-
-    // For synchronization barriers
+    SCB->VTOR = C_APP_START_ADDRESS;             /* app's vector table */
     __DSB();
     __ISB();
 
-    __enable_irq();    
-    // Jump to application
-    App_reset_handler(); // if it arrived here, never returns
+    /* Set the app stack and branch in one step: no C code runs on the new stack */
+    __asm volatile ("msr msp, %0\n\tbx %1" : : "r" (appMsp), "r" (appReset));
 }
+
 
 void Bootloader_run() {
 
