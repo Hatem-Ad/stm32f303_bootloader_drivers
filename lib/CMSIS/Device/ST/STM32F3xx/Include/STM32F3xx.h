@@ -360,5 +360,24 @@ typedef struct
 // LSI nominal
 #define C_LSI_HZ                (40000U)  // 40 KHz typical
 
+#define SCB_ICSR_PENDSTCLR_Msk   (1UL << 25)   // Clear pending SysTick (PM0214)
+
+// NVIC : Nested Vectored Interrupt Controller
+#define C_NVIC_BASE         (0xE000E100UL) // NVIC base address
+
+typedef struct
+{
+    __IO uint32_t ISER[8];          // 0x000 Interrupt Set-Enable
+    uint32_t      RESERVED0[24];
+    __IO uint32_t ICER[8];          // 0x080 Interrupt Clear-Enable
+    uint32_t      RESERVED1[24];
+    __IO uint32_t ISPR[8];          // 0x100 Interrupt Set-Pending
+    uint32_t      RESERVED2[24];
+    __IO uint32_t ICPR[8];          // 0x180 Interrupt Clear-Pending
+} TS_NVIC_TypeDef;
+
+#define NVIC ((TS_NVIC_TypeDef *) C_NVIC_BASE)
+
+
 
 #endif
