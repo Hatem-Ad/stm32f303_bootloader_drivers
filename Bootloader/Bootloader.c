@@ -64,7 +64,7 @@ void Bootloader_Init(void) {
                 E_GPIO_MODE_INPUT, 
                 E_GPIO_OTYPE_PP, 
                 E_GPIO_SPEED_LOW, 
-                E_GPIO_PULLUP);
+                E_GPIO_PULLDOWN);
 
     // LED pins
     GPIO_InitPort(GPIOE);
@@ -81,8 +81,8 @@ void Bootloader_Init(void) {
 }
 
 uint8_t Bootloader_CheckForUpdate(void) {
-    // Check if a specific pin is low to enter update mode
-    if (GPIO_Read(C_BL_TRIGGER_PORT, C_BL_TRIGGER_PIN) == 0) {
+        // USER button pressed (PA0 high): enter update mode
+    if (GPIO_Read(C_BL_TRIGGER_PORT, C_BL_TRIGGER_PIN) == 1U){
         return 1U;  // Enter bootloader
     }
     
