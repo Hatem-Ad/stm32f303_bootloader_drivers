@@ -8,6 +8,8 @@
 int main(void)
 {
 
+    __enable_irq();
+
     SysTick_Init(1000);
     // Initialize UART for debugging
     UART_Init();
