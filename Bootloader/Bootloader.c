@@ -9,7 +9,6 @@
 
 #include <stdint.h>
 
-extern volatile uint32_t maindbg;
 
 
 
@@ -19,31 +18,18 @@ static Boolean_t Bootloader_IsValidApp(void)
     uint32_t AppStack = *(volatile uint32_t *)C_FLASH_APP_BASE;        // APP MSP
     uint32_t AppReset = *(volatile uint32_t *)(C_FLASH_APP_BASE + 4U); // APP ResetHandler
 
-    /*// 1. Check that the initial stack pinter is in valid SRAM range
-    if (!((AppStack >= 0x20000000U && AppStack <= 0x2000A000U) ||
-       (AppStack >= 0x10000000U && AppStack <= 0x10002000U)))
+    // 1) Stack pointer: inside the 40 KB SRAM and 8-byte aligned
+    if ((AppStack <= C_BL_SRAM_START) ||
+        (AppStack > C_BL_SRAM_END)    ||
+        ((AppStack & C_BL_STACK_ALIGN_MASK) != 0U))
     {
         return FALSE;
     }
 
-    // 2. Check that the reset handler is inside FLASH
-    if ((AppReset < C_FLASH_APP_BASE) || (AppReset > C_FLASH_END_ADDR))
-    {
-        return FALSE;
-    }
-    
-    return FALSE; // DEBUG: forcer le clignotement LED*/
-
-        // 1) Stack doit être dans la SRAM
-    if ((AppStack & C_BL_VALID_SRAM_MASK) != C_BL_VALID_SRAM_ADDR)
-    {
-        return FALSE;
-    }
-
-    // 2) Reset handler doit pointer dans la zone flash de l'app
+    // 2) Reset handler: inside the application flash, Thumb bit set
     if ((AppReset < C_APP_START_ADDRESS) ||
         (AppReset > C_APP_END_ADDRESS)   ||
-        (AppReset & 0x1U) == 0U)          // Invalid if bit0 = 0 (no Thumb)
+        ((AppReset & C_BL_THUMB_BIT) == 0U))
     {
         return FALSE;
     }
@@ -77,7 +63,7 @@ void Bootloader_Init(void) {
     GPIO_Init();
     UART_Init();
     SysTick_Init(1000);     // 1 ms tick for delays and timeouts
-    UART_SendString("UART OK @72MHz\r\n");
+    UART_SendString("UART OK @64MHz\r\n");
 }
 
 uint8_t Bootloader_CheckForUpdate(void) {

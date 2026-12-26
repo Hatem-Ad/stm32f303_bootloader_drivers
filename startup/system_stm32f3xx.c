@@ -21,6 +21,10 @@ RCC->CFGR &= ~(C_RCC_CFGR_PLLSRC | C_RCC_CFGR_PLLMUL_Msk);
 /* PLL source = HSI/2 (PLLSRC = 0) */
 RCC->CFGR |= C_RCC_CFGR_PLLMUL16;
 
+/* APB1 = HCLK / 2 = 32 MHz (maximum is 36 MHz) */
+RCC->CFGR &= ~C_RCC_CFGR_PPRE1_Msk;
+RCC->CFGR |= C_RCC_CFGR_PPRE1_DIV2;
+
 /* 4. Enable PLL */
 RCC->CR |= C_RCC_CR_PLLON;
 while (!(RCC->CR & C_RCC_CR_PLLRDY));

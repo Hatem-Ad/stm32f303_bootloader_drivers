@@ -36,8 +36,8 @@ This is a personal project. It is not certified and claims no DO-178C compliance
 1. `Reset_Handler` copies `.data` to RAM, clears `.bss`, then calls `SystemInit()` and `main()`.
 2. `SystemInit()` sets the system clock to 64 MHz (HSI / 2 x 16).
 3. `Bootloader_Init()` sets up the GPIOs, USART1 and a 1 ms SysTick.
-4. After a fixed 5-second delay, the bootloader reads PA0. High means normal boot, low means update mode.
-5. Normal boot: the bootloader checks the first two vectors of the application. The stack pointer must be in SRAM, and the reset address must be in the application area with the Thumb bit set.
+4. After a fixed 5-second delay, the bootloader reads the USER button (PA0). Pressed means update mode, released means normal boot.
+5. Normal boot: the bootloader checks the first two vectors of the application. The stack pointer must be inside the 40 KB SRAM and 8-byte aligned, and the reset address must be in the application area with the Thumb bit set.
 6. If the check passes, `Bootloader_JumpToApp()` disables interrupts, stops SysTick and USART1, clears the NVIC, sets VTOR and MSP, and branches to the application.
 7. If the check fails, the bootloader sends `BL: no valid app` and blinks the LED on PE9.
 
@@ -82,9 +82,6 @@ Documentation/   Early PDS and SRD drafts
 
 - **UART update does not work yet, and entering update mode erases the current application.** The receive timeout is a loop count (well under 1 ms), so the transfer stops before the host can send data. There is also no framing, image size or acknowledgement.
 - **There is no integrity check.** Only two vectors are checked, so a corrupted application with valid-looking vectors would still be started.
-- The stack pointer check is a loose bit mask. It accepts addresses outside the real 40 KB of SRAM.
-- The update trigger (PA0 low) has not been confirmed against the USER button of the board.
-- APB1 runs at 64 MHz, above its 36 MHz maximum, because its prescaler is not set.
 - A fixed 5-second delay runs at every boot.
 
 ## Roadmap

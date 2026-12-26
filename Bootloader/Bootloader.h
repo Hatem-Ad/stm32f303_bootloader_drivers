@@ -11,8 +11,10 @@
 #define C_FW_CHUNK_SIZE           256             // Byte per chunk
 #define C_BL_TRIGGER_PORT         GPIOA           // Trigger port
 #define C_BL_TRIGGER_PIN          0               // Trigger pin
-#define C_BL_VALID_SRAM_ADDR      0x20000000UL    // SRAM address
-#define C_BL_VALID_SRAM_MASK      0x2FFE0000UL    // SRAM mask
+#define C_BL_SRAM_START           0x20000000UL    // SRAM start
+#define C_BL_SRAM_END             0x2000A000UL    // SRAM end + 1 (40 KB)
+#define C_BL_STACK_ALIGN_MASK     0x7UL           // Stack must be 8-byte aligned
+#define C_BL_THUMB_BIT            0x1UL           // Bit 0 of a code address (Thumb)
 
 #define APP_START_ADDRESS   (C_FLASH_APP_BASE)
 #define APP_END_ADDRESS     (C_APP_END_ADDRESS)

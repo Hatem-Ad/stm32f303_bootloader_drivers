@@ -78,6 +78,10 @@ typedef struct {
 #define C_RCC_CFGR_SWS_Msk        (0x3U << C_RCC_CFGR_SWS_Pos)
 #define C_RCC_CFGR_SWS_HSI        (0x0U << C_RCC_CFGR_SWS_Pos)
 #define C_RCC_CFGR_SWS_PLL        (0x2U << C_RCC_CFGR_SWS_Pos)
+// APB1 prescaler (PPRE1, bits 10:8)
+#define C_RCC_CFGR_PPRE1_pos      8U
+#define C_RCC_CFGR_PPRE1_Msk      (0x7U << C_RCC_CFGR_PPRE1_pos)
+#define C_RCC_CFGR_PPRE1_DIV2     (0x4U << C_RCC_CFGR_PPRE1_pos)
 
 /* PLL configuration fields */
 #define C_RCC_CFGR_PLLSRC_Pos     16U
@@ -194,12 +198,15 @@ typedef struct {
 //--------------------//
 
 //GPIO peripheral base address
-#define GPIOA_BASE                  (C_AHBPERIPH_BASE + 0x0000)
-#define GPIOB_BASE                  (C_AHBPERIPH_BASE + 0x0400)
-#define GPIOC_BASE                  (C_AHBPERIPH_BASE + 0x0800)
-#define GPIOD_BASE                  (C_AHBPERIPH_BASE + 0x0C00)
-#define GPIOE_BASE                  (C_AHBPERIPH_BASE + 0x1000)
-#define GPIOF_BASE                  (C_AHBPERIPH_BASE + 0x1400)
+#define C_AHB2PERIPH_BASE        (C_PERIPH_BASE + 0x08000000UL)
+
+//GPIO peripheral offset
+#define GPIOA_BASE                  (C_AHB2PERIPH_BASE + 0x0000)
+#define GPIOB_BASE                  (C_AHB2PERIPH_BASE + 0x0400)
+#define GPIOC_BASE                  (C_AHB2PERIPH_BASE + 0x0800)
+#define GPIOD_BASE                  (C_AHB2PERIPH_BASE + 0x0C00)
+#define GPIOE_BASE                  (C_AHB2PERIPH_BASE + 0x1000)
+#define GPIOF_BASE                  (C_AHB2PERIPH_BASE + 0x1400)
 
 //GPIO register structre
 typedef struct{
