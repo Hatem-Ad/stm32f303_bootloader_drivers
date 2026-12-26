@@ -75,7 +75,7 @@ Drivers/         GPIO, UART, FLASH, SysTick, RCC and watchdog drivers
 startup/         Vector table, reset handler and clock setup
 linker/          Linker scripts for the bootloader and the application
 lib/CMSIS/       Register and core definitions
-docs/            Reference documents
+docs/            Product definition and reference list
 Documentation/   Early PDS and SRD drafts
 ```
 
@@ -95,4 +95,5 @@ The project is being reworked in this order: product definition (PDS), architect
 ## References
 
 - ST documents and revisions: [docs/references.md](docs/references.md)
+- Product definition (draft 0.1): [docs/PDS.md](docs/PDS.md)
 - Early PDS and SRD drafts: [Documentation/](Documentation/)

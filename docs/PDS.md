@@ -1,0 +1,47 @@
+# Product Definition Specification (PDS)
+
+- **Product:** STM32 custom bootloader
+- **Version:** draft 0.1, 26 December 2026
+- **Author:** Hatem Adouani
+
+This document defines what the product must do and why. The architecture, the high-level requirements (HLR) and the low-level requirements (LLR) will be derived from it.
+
+Sections 2, 5 and 9 are drafted. Still to be written: 1 Purpose, 3 Target hardware and portability, 4 Operating modes, 6 Non-functional needs, 7 Interfaces, 8 Assumptions and constraints, 10 Phasing and baselines, 11 References.
+
+## 2. Product overview
+
+An embedded application runs from flash memory. If its image is missing, incomplete or corrupted, the processor can still try to run it, with unpredictable results.
+
+The product is a small bootloader that runs first after every reset. It checks the application and starts it only if the check passes. Otherwise it stays in a safe state and reports the reason.
+
+The bootloader that ST stores in system memory does not cover this need. It can load firmware when the board is started in that mode, but it does not check the application at each normal start. Its source code is also not available for review.
+
+The first target is the STM32F303VC on the STM32F3DISCOVERY board. The goal is to move to another STM32 by replacing only the hardware layer.
+
+The product has two users:
+
+- the developer who integrates the bootloader into a board;
+- the reviewer who must be able to trace each need to a requirement, to the code and to a test.
+
+## 5. Functional needs
+
+| ID | Need | Version |
+|---|---|---|
+| PDS-F-01 | The bootloader shall run first after every reset. | v1 |
+| PDS-F-02 | The bootloader shall start the application only if its image is present, complete and uncorrupted. | v1 |
+| PDS-F-03 | The bootloader shall hand over the processor in a defined state: interrupts disabled, the peripherals it used stopped, and the application's vector table selected. | v1 |
+| PDS-F-04 | If the application is rejected, the bootloader shall stay in a safe state and shall not run the rejected code. | v1 |
+| PDS-F-05 | The bootloader shall show its state on an LED, and shall report the boot result and the reason for any rejection over a serial link. | v1 |
+| PDS-F-06 | The processor shall be reset if the boot sequence blocks. | v1 |
+| PDS-F-07 | The bootloader shall install a new application without a debug probe. | v2 |
+| PDS-F-08 | If an update is interrupted, including by a power loss, the bootloader shall not start an incomplete application and shall accept a new update. | v2 |
+
+How each need is met (type of CRC, watchdog, message format) is decided in the HLR, not here.
+
+## 9. Out of scope
+
+- **Firmware update in v1.** The application is programmed with the ST-LINK probe.
+- **Image signature and encryption.** The bootloader detects accidental corruption, not a malicious image.
+- **Read-out protection and debug port locking.** The integrator sets them.
+- **ST HAL and RTOS.** The bootloader uses neither.
+- **Certification.** The project applies DO-178C principles as an exercise and claims no compliance.
