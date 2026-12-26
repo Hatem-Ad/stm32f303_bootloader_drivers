@@ -16,7 +16,7 @@ BIN = $(BUILD_DIR)/Bootloader.bin
 # ------------------------------------------------------------
 # Compiler and Linker flags
 # ------------------------------------------------------------
-CFLAGS = -mcpu=cortex-m4 -mthumb -Wall -O0 -g \
+CFLAGS = -mcpu=cortex-m4 -mthumb -Wall -Werror -O0 -g \
          -IDrivers/GPIO \
          -IDrivers/UART \
          -IDrivers/FLASH \
@@ -42,13 +42,16 @@ SRCS = \
      startup/system_stm32f3xx.c
 
 STARTUP = startup/startup_stm32f303.s
+HDRS = $(wildcard Bootloader/*.h Drivers/*/*.h lib/CMSIS/*/Include/*.h lib/CMSIS/Device/ST/STM32F3xx/Include/*.h)
+
 
 # ------------------------------------------------------------
 # Build rules
 # ------------------------------------------------------------
+.PHONY: all clean flash
 all: $(OUT) $(BIN)
 
-$(OUT): $(SRCS) $(STARTUP)
+$(OUT): $(SRCS) $(STARTUP) $(HDRS) linker/Bootloader.ld
 	@echo "=== Building Bootloader ==="
 	mkdir -p $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(SRCS) $(STARTUP) $(LDFLAGS) \

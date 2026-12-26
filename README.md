@@ -17,7 +17,8 @@ Work in progress. Both images build with no warnings, but **the current code has
 | Firmware update over UART | Code present, not usable yet |
 | Image integrity check (CRC) | Not implemented |
 | Watchdog | Driver written, not used |
-| Unit tests and CI | Not implemented |
+| Continuous integration: both images built on every push | Implemented |
+| Unit tests | Not implemented |
 
 Use `main`, not the tags. `v1.0` and `v1.1` were made before these fixes: their GPIO base addresses are wrong, and their linker scripts declare 64 KB of SRAM instead of 40 KB.
 
@@ -58,7 +59,7 @@ Requires `st-flash` (stlink tools) and the on-board ST-LINK.
 
 ```bash
 make flash                               # bootloader at 0x08000000
-st-flash write App/App.bin 0x08004000    # demo application
+make -C App flash                        # demo application at 0x08004000
 ```
 
 Boot messages are sent on USART1, PA9 (TX) and PA10 (RX), at 115200 baud, 8N1. Reading them requires a 3.3 V USB-UART adapter.

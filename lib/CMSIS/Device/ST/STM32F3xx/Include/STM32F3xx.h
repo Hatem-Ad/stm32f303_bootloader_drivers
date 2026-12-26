@@ -79,9 +79,9 @@ typedef struct {
 #define C_RCC_CFGR_SWS_HSI        (0x0U << C_RCC_CFGR_SWS_Pos)
 #define C_RCC_CFGR_SWS_PLL        (0x2U << C_RCC_CFGR_SWS_Pos)
 // APB1 prescaler (PPRE1, bits 10:8)
-#define C_RCC_CFGR_PPRE1_pos      8U
-#define C_RCC_CFGR_PPRE1_Msk      (0x7U << C_RCC_CFGR_PPRE1_pos)
-#define C_RCC_CFGR_PPRE1_DIV2     (0x4U << C_RCC_CFGR_PPRE1_pos)
+#define C_RCC_CFGR_PPRE1_Pos      8U
+#define C_RCC_CFGR_PPRE1_Msk      (0x7U << C_RCC_CFGR_PPRE1_Pos)
+#define C_RCC_CFGR_PPRE1_DIV2     (0x4U << C_RCC_CFGR_PPRE1_Pos)
 
 /* PLL configuration fields */
 #define C_RCC_CFGR_PLLSRC_Pos     16U
