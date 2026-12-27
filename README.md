@@ -6,13 +6,13 @@ At reset, the bootloader sets up the clock, checks that an application is presen
 
 ## Status
 
-Work in progress. Both images build with no warnings, but **the current code has not been re-tested on hardware since the December 2026 fixes**.
+Work in progress. Both images build with no warnings. **Normal boot works on the STM32F3DISCOVERY board** (27 December 2026). The other paths are not tested on hardware yet: see the [test report](docs/test-report.md).
 
 | Feature | State |
 |---|---|
-| Clock setup: 64 MHz from the internal oscillator | Implemented |
+| Clock setup: 64 MHz from the internal oscillator | Tested on the board |
 | Application check: stack pointer, reset address, Thumb bit | Implemented |
-| Jump to the application: interrupts off, NVIC cleared, VTOR and MSP set | Implemented |
+| Jump to the application: interrupts off, NVIC cleared, VTOR and MSP set | Tested on the board |
 | Boot messages over UART | Implemented |
 | Firmware update over UART | Code present, not usable yet |
 | Image integrity check (CRC) | Not implemented |
@@ -96,4 +96,5 @@ The project is being reworked in this order: product definition (PDS), architect
 
 - ST documents and revisions: [docs/references.md](docs/references.md)
 - Product definition (draft 0.1): [docs/PDS.md](docs/PDS.md)
+- Hardware test report: [docs/test-report.md](docs/test-report.md)
 - Early PDS and SRD drafts: [Documentation/](Documentation/)
