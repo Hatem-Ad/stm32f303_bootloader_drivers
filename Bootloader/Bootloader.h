@@ -15,6 +15,14 @@
 #define C_BL_SRAM_END             0x2000A000UL    // SRAM end + 1 (40 KB)
 #define C_BL_STACK_ALIGN_MASK     0x7UL           // Stack must be 8-byte aligned
 #define C_BL_THUMB_BIT            0x1UL           // Bit 0 of a code address (Thumb)
+#define C_BL_RESET_VECTOR_OFFSET  4U              // Reset handler: second word of the vector table
+#define C_BL_TICK_HZ              1000U           // SysTick frequency: 1 tick = 1 ms
+#define C_BL_BOOT_DELAY_MS        5000U           // Delay before the button check and after an update
+#define C_BL_ERROR_BLINK_MS       500U            // LED toggle delay when no app is started
+#define C_BL_LED_PORT             GPIOE           // Status LED port
+#define C_BL_LED_PIN              C_GPIO_Pin_9    // Status LED pin (red)
+#define C_BL_NVIC_REG_COUNT       8U              // Number of ICER/ICPR registers
+#define C_BL_NVIC_ALL_IRQS        0xFFFFFFFFU     // All 32 interrupts of one register
 
 #define APP_START_ADDRESS   (C_FLASH_APP_BASE)
 #define APP_END_ADDRESS     (C_APP_END_ADDRESS)

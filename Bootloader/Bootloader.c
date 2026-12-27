@@ -16,7 +16,7 @@
 static Boolean_t Bootloader_IsValidApp(void)
 {
     uint32_t AppStack = *(volatile uint32_t *)C_FLASH_APP_BASE;        // APP MSP
-    uint32_t AppReset = *(volatile uint32_t *)(C_FLASH_APP_BASE + 4U); // APP ResetHandler
+    uint32_t AppReset = *(volatile uint32_t *)(C_FLASH_APP_BASE + C_BL_RESET_VECTOR_OFFSET); // APP ResetHandler
 
     // 1) Stack pointer: inside the 40 KB SRAM and 8-byte aligned
     if ((AppStack <= C_BL_SRAM_START) ||
@@ -41,7 +41,7 @@ static Boolean_t Bootloader_IsValidApp(void)
 
 void Bootloader_Init(void) {
     // Initialize peripherals needed for bootloader
-    RCC->AHBENR |= (1 << 21); // GPIOE clock enable (force)
+    RCC->AHBENR |= C_RCC_AHBENR_GPIOEEN;
 
     GPIO_InitPort(C_BL_TRIGGER_PORT);
 
@@ -62,12 +62,12 @@ void Bootloader_Init(void) {
     
     GPIO_Init();
     UART_Init();
-    SysTick_Init(1000);     // 1 ms tick for delays and timeouts
+    SysTick_Init(C_BL_TICK_HZ);     // 1 ms tick for delays and timeouts
     UART_SendString("UART OK @64MHz\r\n");
 }
 
 uint8_t Bootloader_CheckForUpdate(void) {
-        // USER button pressed (PA0 high): enter update mode
+    // USER button pressed (PA0 high): enter update mode
     if (GPIO_Read(C_BL_TRIGGER_PORT, C_BL_TRIGGER_PIN) == 1U){
         return 1U;  // Enter bootloader
     }
@@ -160,7 +160,7 @@ BootStatus_t Bootloader_ReceiveFirmware(void)
 void Bootloader_JumpToApp(void)
 {
     uint32_t appMsp   = *(volatile uint32_t *)C_APP_START_ADDRESS;
-    uint32_t appReset = *(volatile uint32_t *)(C_APP_START_ADDRESS + 4U);
+    uint32_t appReset = *(volatile uint32_t *)(C_APP_START_ADDRESS + C_BL_RESET_VECTOR_OFFSET);
     uint32_t i;
 
     __disable_irq();
@@ -168,10 +168,10 @@ void Bootloader_JumpToApp(void)
     SCB->ICSR = SCB_ICSR_PENDSTCLR_Msk;          /* clear pending SysTick */
     USART1->CR1 = 0U;                            /* stop the bootloader UART */
 
-    for (i = 0U; i < 8U; i++)                    /* disable + clear all IRQs */
+    for (i = 0U; i < C_BL_NVIC_REG_COUNT; i++)                    /* disable + clear all IRQs */
     {
-        NVIC->ICER[i] = 0xFFFFFFFFU;
-        NVIC->ICPR[i] = 0xFFFFFFFFU;
+        NVIC->ICER[i] = C_BL_NVIC_ALL_IRQS;
+        NVIC->ICPR[i] = C_BL_NVIC_ALL_IRQS;
     }
 
     SCB->VTOR = C_APP_START_ADDRESS;             /* app's vector table */
@@ -187,8 +187,8 @@ void Bootloader_run() {
 
     //Init phase 
     Bootloader_Init();
-    GPIO_Toggle(GPIOE, C_GPIO_Pin_9);
-            SysTick_DelayMs(5000);
+    GPIO_Toggle(C_BL_LED_PORT, C_BL_LED_PIN);
+            SysTick_DelayMs(C_BL_BOOT_DELAY_MS);
     
     //Check the bootloader update
     if (Bootloader_CheckForUpdate()) {
@@ -196,8 +196,8 @@ void Bootloader_run() {
         if (Bootloader_ReceiveFirmware() == E_BL_OK)
         {
             UART_SendString("BL: update successful\r\n");
-            GPIO_Toggle(GPIOE, C_GPIO_Pin_9);
-            SysTick_DelayMs(5000);
+            GPIO_Toggle(C_BL_LED_PORT, C_BL_LED_PIN);
+            SysTick_DelayMs(C_BL_BOOT_DELAY_MS);
             Bootloader_JumpToApp(); //Jump to user application in flash
         }
         else
@@ -205,8 +205,8 @@ void Bootloader_run() {
             UART_SendString("BL: update failed, staying in bootloader\r\n");
             while (1)
             {
-                GPIO_Toggle(GPIOE, C_GPIO_Pin_9);
-                SysTick_DelayMs(500);
+                GPIO_Toggle(C_BL_LED_PORT, C_BL_LED_PIN);
+                SysTick_DelayMs(C_BL_ERROR_BLINK_MS);
             }
         } 
     } 
@@ -223,8 +223,8 @@ void Bootloader_run() {
             UART_SendString("BL: no valid app\r\n");
             while (1)
             {
-                GPIO_Toggle(GPIOE, C_GPIO_Pin_9);
-                SysTick_DelayMs(500); 
+                GPIO_Toggle(C_BL_LED_PORT, C_BL_LED_PIN);
+                SysTick_DelayMs(C_BL_ERROR_BLINK_MS); 
             }
             
         }
