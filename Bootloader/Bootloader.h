@@ -4,17 +4,12 @@
 #include <stdint.h>
 #include "STM32F3xx.h"
 #include "FLASH.h"
+#include "AppCheck.h"
 
 
-#define C_APP_START_ADDRESS       0x08004000U     // App start address after bootloader
-#define C_APP_END_ADDRESS         0x0803FFFFUL    // App end address after bootloader (256KB flash)
 #define C_FW_CHUNK_SIZE           256             // Byte per chunk
 #define C_BL_TRIGGER_PORT         GPIOA           // Trigger port
 #define C_BL_TRIGGER_PIN          0               // Trigger pin
-#define C_BL_SRAM_START           0x20000000UL    // SRAM start
-#define C_BL_SRAM_END             0x2000A000UL    // SRAM end + 1 (40 KB)
-#define C_BL_STACK_ALIGN_MASK     0x7UL           // Stack must be 8-byte aligned
-#define C_BL_THUMB_BIT            0x1UL           // Bit 0 of a code address (Thumb)
 #define C_BL_RESET_VECTOR_OFFSET  4U              // Reset handler: second word of the vector table
 #define C_BL_TICK_HZ              1000U           // SysTick frequency: 1 tick = 1 ms
 #define C_BL_BOOT_DELAY_MS        5000U           // Delay before the button check and after an update

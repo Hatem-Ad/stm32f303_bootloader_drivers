@@ -21,5 +21,7 @@ jobs:
         run: make clean all
       - name: Build the application
         run: make -C App clean all
+      - name: Run the unit tests
+        run: make test
       - name: Show the image sizes
         run: arm-none-eabi-size build/Bootloader.elf App/App.elf

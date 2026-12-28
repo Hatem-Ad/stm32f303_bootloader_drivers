@@ -34,6 +34,7 @@ LDFLAGS = -T linker/Bootloader.ld
 SRCS = \
      Bootloader/Main.c \
      Bootloader/Bootloader.c \
+     Bootloader/AppCheck.c \
      Drivers/GPIO/GPIO.c \
      Drivers/UART/UART.c \
      Drivers/FLASH/FLASH.c \
@@ -48,7 +49,7 @@ HDRS = $(wildcard Bootloader/*.h Drivers/*/*.h lib/CMSIS/*/Include/*.h lib/CMSIS
 # ------------------------------------------------------------
 # Build rules
 # ------------------------------------------------------------
-.PHONY: all clean flash
+.PHONY: all clean flash test
 all: $(OUT) $(BIN)
 
 $(OUT): $(SRCS) $(STARTUP) $(HDRS) linker/Bootloader.ld
@@ -75,3 +76,12 @@ clean:
 flash: $(BIN)
 	st-flash write $(BIN) 0x08000000
 	@echo "=== Bootloader flashed to MCU ==="
+
+# ------------------------------------------------------------
+# Unit tests, built and run on the PC
+# ------------------------------------------------------------
+test:
+	mkdir -p $(BUILD_DIR)
+	gcc -std=c99 -Wall -Wextra -Werror -IBootloader -Ilib/CMSIS/Core/Include \
+	Bootloader/AppCheck.c tests/test_AppCheck.c -o $(BUILD_DIR)/test_AppCheck
+	./$(BUILD_DIR)/test_AppCheck

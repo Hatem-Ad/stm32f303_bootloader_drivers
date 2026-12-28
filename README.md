@@ -18,7 +18,7 @@ Work in progress. Both images build with no warnings. **Normal boot works on the
 | Image integrity check (CRC) | Not implemented |
 | Watchdog | Driver written, not used |
 | Continuous integration: both images built on every push | Implemented |
-| Unit tests | Not implemented |
+| Unit tests on the PC: application check | Implemented (13 tests) |
 
 Use `main`, not the tags. `v1.0` and `v1.1` were made before these fixes: their GPIO base addresses are wrong, and their linker scripts declare 64 KB of SRAM instead of 40 KB.
 
@@ -51,6 +51,7 @@ Requires `arm-none-eabi-gcc` and `make`.
 ```bash
 make            # build/Bootloader.elf and build/Bootloader.bin
 make -C App     # App/App.elf and App/App.bin
+make test       # unit tests, run on the PC with gcc
 ```
 
 ## Flash and run
@@ -75,6 +76,7 @@ Drivers/         GPIO, UART, FLASH, SysTick, RCC and watchdog drivers
 startup/         Vector table, reset handler and clock setup
 linker/          Linker scripts for the bootloader and the application
 lib/CMSIS/       Register and core definitions
+tests/           Unit tests that run on the PC
 docs/            Product definition and reference list
 Documentation/   Early PDS and SRD drafts
 ```

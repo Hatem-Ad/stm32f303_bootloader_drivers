@@ -21,4 +21,4 @@ HW-02 also shows that SysTick interrupts run in the application, and that the sy
 - Update mode, started with the USER button
 - UART messages
 
-The current sources only rename constants since this test. They produce the same binaries as commit `53fa9b7`.
+These results apply up to commit `18e4523`, which produces the same binaries. Later commits are not tested on the board yet.

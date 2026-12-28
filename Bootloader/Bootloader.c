@@ -18,23 +18,7 @@ static Boolean_t Bootloader_IsValidApp(void)
     uint32_t AppStack = *(volatile uint32_t *)C_FLASH_APP_BASE;        // APP MSP
     uint32_t AppReset = *(volatile uint32_t *)(C_FLASH_APP_BASE + C_BL_RESET_VECTOR_OFFSET); // APP ResetHandler
 
-    // 1) Stack pointer: inside the 40 KB SRAM and 8-byte aligned
-    if ((AppStack <= C_BL_SRAM_START) ||
-        (AppStack > C_BL_SRAM_END)    ||
-        ((AppStack & C_BL_STACK_ALIGN_MASK) != 0U))
-    {
-        return FALSE;
-    }
-
-    // 2) Reset handler: inside the application flash, Thumb bit set
-    if ((AppReset < C_APP_START_ADDRESS) ||
-        (AppReset > C_APP_END_ADDRESS)   ||
-        ((AppReset & C_BL_THUMB_BIT) == 0U))
-    {
-        return FALSE;
-    }
-
-    return TRUE;
+    return AppCheck_VectorsAreValid(AppStack, AppReset);
 }
 
 // -------------------- Bootloader API --------------------
