@@ -20,7 +20,7 @@ Work in progress. Both images build with no warnings. **Normal boot works on the
 | Continuous integration: both images built on every push | Implemented |
 | Unit tests on the PC: application check | Implemented (13 tests) |
 
-Use `main`, not the tags. `v1.0` and `v1.1` were made before these fixes: their GPIO base addresses are wrong, and their linker scripts declare 64 KB of SRAM instead of 40 KB.
+Baselines: `v1.2` is the first one whose normal boot was tested on the board. Do not use `v1.0` and `v1.1`: their GPIO base addresses are wrong, and their linker scripts declare 64 KB of SRAM instead of 40 KB. See the [changelog](CHANGELOG.md).
 
 This is a personal project. It is not certified and claims no DO-178C compliance.
 
