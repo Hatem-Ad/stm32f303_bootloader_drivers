@@ -2,9 +2,9 @@
 #define UART_H
 
 
-#define C_F_CPU             8000000U
-#define C_UART_BAUD         9600U
-#define C_APB2_CLOCK        8000000U
+#define C_UART_BAUD         115200U     // Baud rate used by UART_Init()
+#define UART_TIMEOUT        1000000U    // Loop count, not milliseconds
+#define C_BL_UART_TIMEOUT   500U        // Loop count, not milliseconds
 
 #define UART_TIMEOUT        1000000U
 
@@ -13,7 +13,7 @@
 
 // ---------------- API Functions ----------------
 /**
- * @brief Initialize USART1 (PA9 = TX, PA10 = RX) with 9600 baud, 8N1.
+ * @brief Initialize USART1 (PA9 = TX, PA10 = RX) with 115200 baud, 8N1.
  */
 void UART_Init(void);
 
