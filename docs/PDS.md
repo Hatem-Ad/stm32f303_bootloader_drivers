@@ -2,11 +2,12 @@
 
 - **Product:** STM32 custom bootloader
 - **Version:** draft 0.1, 26 December 2026
+- **Version:** draft 0.2, 30 December 2026
 - **Author:** Hatem Adouani
 
 This document defines what the product must do and why. The architecture, the high-level requirements (HLR) and the low-level requirements (LLR) will be derived from it.
 
-Sections 2, 5 and 9 are drafted. Still to be written: 1 Purpose, 3 Target hardware and portability, 4 Operating modes, 6 Non-functional needs, 7 Interfaces, 8 Assumptions and constraints, 10 Phasing and baselines, 11 References.
+Sections 2, 4, 5 and 9 are drafted. Still to be written: 1 Purpose, 3 Target hardware and portability, 6 Non-functional needs, 7 Interfaces, 8 Assumptions and constraints, 10 Phasing and baselines, 11 References.
 
 ## 2. Product overview
 
@@ -22,6 +23,17 @@ The product has two users:
 
 - the developer who integrates the bootloader into a board;
 - the reviewer who must be able to trace each need to a requirement, to the code and to a test.
+
+## 4. Operating modes
+
+| Mode | Entered when | What the bootloader does | Left when |
+|---|---|---|---|
+| Startup | The processor leaves reset | Sets the clock, the LED, the serial link and the time base | The hardware is ready |
+| Application check | Startup is finished | Checks the application image | The image is accepted or rejected |
+| Safe state | The image is rejected | Blinks the LED, reports the reason and never runs the application | The processor is reset |
+| Handover | The image is accepted | Disables interrupts, stops its peripherals and selects the application's vector table and stack | The application starts |
+
+Version 2 will add an update mode.
 
 ## 5. Functional needs
 
