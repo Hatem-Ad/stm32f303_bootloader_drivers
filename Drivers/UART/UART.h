@@ -1,14 +1,13 @@
 #ifndef UART_H
 #define UART_H
 
+#include <stdint.h>
 
 #define C_UART_BAUD         115200U     // Baud rate used by UART_Init()
 #define UART_TIMEOUT        1000000U    // Loop count, not milliseconds
 #define C_BL_UART_TIMEOUT   500U        // Loop count, not milliseconds
 
 #define UART_TIMEOUT        1000000U
-
-#define C_BL_UART_TIMEOUT   500U   // milliseconds
 
 
 // ---------------- API Functions ----------------
