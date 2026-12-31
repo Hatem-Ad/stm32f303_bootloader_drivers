@@ -21,14 +21,13 @@ void UART_Init(void)
     // 2. Configure PA9 (TX) and PA10 (RX) as Alternate Function
     GPIO_InitPort(GPIOA);
 
-    GPIO_Config(GPIOA, 9, E_GPIO_MODE_AF, E_GPIO_OTYPE_PP, E_GPIO_SPEED_HIGH, E_GPIO_NPULL);
-    GPIO_Config(GPIOA, 10, E_GPIO_MODE_AF, E_GPIO_OTYPE_PP, E_GPIO_SPEED_HIGH, E_GPIO_NPULL);
-    GPIO_Set_AF(GPIOA, 9,  C_GPIO_AF_USART1);
-    GPIO_Set_AF(GPIOA, 10, C_GPIO_AF_USART1);
+    GPIO_Config(GPIOA, C_UART_TX_PIN, E_GPIO_MODE_AF, E_GPIO_OTYPE_PP, E_GPIO_SPEED_HIGH, E_GPIO_NPULL);
+    GPIO_Config(GPIOA, C_UART_RX_PIN, E_GPIO_MODE_AF, E_GPIO_OTYPE_PP, E_GPIO_SPEED_HIGH, E_GPIO_NPULL);
+    GPIO_Set_AF(GPIOA, C_UART_TX_PIN,  C_GPIO_AF_USART1);
+    GPIO_Set_AF(GPIOA, C_UART_RX_PIN, C_GPIO_AF_USART1);
 
     // 3. Configure USART1
     USART1->CR1 = 0;                                    // Reset control register
-   
     UART_SetBaudRate(C_UART_BAUD);                      // Core clock is 64 MHz
     USART1->CR1 |= (C_USART_CR1_TE | C_USART_CR1_RE);   // Enable TX and RX
     USART1->CR1 |= C_USART_CR1_UE;                      // Enable USART
@@ -89,7 +88,7 @@ uint32_t UART_Receive(char *buffer, uint32_t len, uint32_t timeout)
 
 void UART_send_char(char c)
 {
-    uint32_t timeout = UART_TIMEOUT;
+    uint32_t timeout = C_UART_TIMEOUT;
     // Wait until the transmit data register is empty (TXE = 1)
     while (!(USART1->ISR & C_USART_ISR_TXE))
     {
@@ -106,7 +105,7 @@ void UART_send_char(char c)
 
 char UART_receive_char(void) 
 {
-    uint32_t timeout = UART_TIMEOUT;
+    uint32_t timeout = C_UART_TIMEOUT;
 
     // Wait until the receive data register is not empty (RXNE = 1)
     while (!(USART1->ISR & C_USART_ISR_RXNE))

@@ -1,7 +1,6 @@
 # Product Definition Specification (PDS)
 
 - **Product:** STM32 custom bootloader
-- **Version:** draft 0.1, 26 December 2026
 - **Version:** draft 0.2, 30 December 2026
 - **Author:** Hatem Adouani
 

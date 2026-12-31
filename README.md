@@ -97,6 +97,6 @@ The project is being reworked in this order: product definition (PDS), architect
 ## References
 
 - ST documents and revisions: [docs/references.md](docs/references.md)
-- Product definition (draft 0.1): [docs/PDS.md](docs/PDS.md)
+- Product definition (draft 0.2): [docs/PDS.md](docs/PDS.md)
 - Hardware test report: [docs/test-report.md](docs/test-report.md)
 - Early PDS and SRD drafts: [Documentation/](Documentation/)
