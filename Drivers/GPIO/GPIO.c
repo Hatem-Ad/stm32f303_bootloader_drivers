@@ -40,17 +40,19 @@ void GPIO_Config(TS_GPIO_TypeDef   *port,
 { 
     // -------- Mode (MODER) --------
     port->MODER &= ~(C_GPIO_MODER_MASK << (pin * C_GPIO_MODER_BITS_PER_PIN)); // Clear the 2 bits for the pin
-    port->MODER |= ((mode & 0x3U) << (pin * 2)); // Set the mode
+    port->MODER |= ((mode & C_GPIO_MODER_MASK) << (pin * C_GPIO_MODER_BITS_PER_PIN)); // Set the mode
 
     // -------- Output Type (OTYPER) --------
     port->OTYPER &= ~(C_GPIO_OTYPER_MASK << pin); // Clear the bit for the pin
     port->OTYPER |= ((otype & C_GPIO_OTYPER_MASK) << pin); // Set Push-pull (0) or Open-drain (1)
 
     // -------- Output Speed (OSPEEDR) --------
+    // Set the speed
     port->OSPEEDR &= ~(C_GPIO_OSPEEDER_MASK << (pin * C_GPIO_OSPEEDER_BITS_PER_PIN)); // Clear 2 bits
     port->OSPEEDR |=((speed & C_GPIO_OSPEEDER_MASK) << (pin * C_GPIO_OSPEEDER_BITS_PER_PIN)); // Clear 2 bits
 
     // -------- Pull-up / Pull-down (PUPDR) --------
+    // Set the pull-up or pull-down
     port->PUPDR &= ~(C_GPIO_PUPDR_MASK << (pin * C_GPIO_PUPDR_BITS_PER_PIN)); // Clear 2 bits
     port->PUPDR |= ((pull & C_GPIO_PUPDR_MASK) << (pin * C_GPIO_PUPDR_BITS_PER_PIN)); // Clear 2 bits
 

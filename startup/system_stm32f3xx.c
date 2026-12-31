@@ -1,7 +1,10 @@
 #include <stdint.h>
 #include "STM32F3xx.h"
 
-uint32_t SystemCoreClock = 8000000U;        //default HSI frequency before PLL setup
+#define C_HSI_HZ      8000000U     // Internal oscillator, used after reset
+#define C_SYSCLK_HZ   64000000U    // PLL output: HSI / 2 x 16
+
+uint32_t SystemCoreClock = C_HSI_HZ;        //default HSI frequency before PLL setup
 
 
 void SystemInit(void)
@@ -39,7 +42,7 @@ while ((RCC->CFGR & C_RCC_CFGR_SWS_Msk) != C_RCC_CFGR_SWS_PLL);
 #endif
 
 /* 6. Update clock */
-SystemCoreClock = 64000000;
+SystemCoreClock = C_SYSCLK_HZ;
 
 }
 
