@@ -23,6 +23,25 @@ The product has two users:
 - the developer who integrates the bootloader into a board;
 - the reviewer who must be able to trace each need to a requirement, to the code and to a test.
 
+## 3. Target hardware and portability
+
+| Item | Value | Used by the project | Source |
+|---|---|---|---|
+| Board | STM32F3DISCOVERY | Yes | UM1570 |
+| Chip | STM32F303VC | Yes | DS9118 |
+| Core | Arm Cortex-M4 with FPU (ARMv7E-M) | FPU not used | PM0214 |
+| Flash | 256 KB, 2 KB pages | 16 KB bootloader, 240 KB application | DS9118; RM0316, flash memory |
+| SRAM | 40 KB, `0x20000000` to `0x20009FFF` | Yes | RM0316, memory map |
+| CCM SRAM | 8 KB, `0x10000000` to `0x10001FFF` | No: the DMA cannot access it | RM0316, memory map |
+| System clock | 72 MHz maximum | 64 MHz | DS9118, operating conditions |
+| APB1 clock | 36 MHz maximum | 32 MHz | DS9118, operating conditions |
+| APB2 clock | 72 MHz maximum | 64 MHz | DS9118, operating conditions |
+
+To move to another STM32:
+
+- **What changes:** register headers, drivers, vector table, clock setup, linker scripts, and the memory limits in `AppCheck.h`.
+- **What stays:** the boot sequence, the rules in `AppCheck.c` and their unit tests.
+
 ## 4. Operating modes
 
 | Mode | Entered when | What the bootloader does | Left when |
